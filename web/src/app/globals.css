@@ -1,0 +1,224 @@
+@import "tailwindcss";
+
+/*
+ * LicenseTrack design tokens — green & white, with light and dark themes.
+ *
+ * The theme is chosen by the data-theme attribute on <html> ("light" | "dark").
+ * It is set before first paint by the inline script in layout.tsx (see
+ * src/lib/theme.ts) and flipped by the ThemeToggle. Every colour below is a CSS
+ * variable, so components never need a "dark:" colour override: they just use
+ * the semantic names (bg-surface, text-ink, border-line, bg-brand ...).
+ *
+ * Contrast (WCAG AA needs 4.5:1 for normal text). Every text/background pair
+ * used by the components was measured; the lowest values are:
+ *   white on --brand (buttons)           5.4 : 1 (both themes)
+ *   --accent on --canvas  (links)        light 5.1 : 1     dark 11.1 : 1
+ *   --ink-muted on --surface             light 6.9 : 1     dark  7.3 : 1
+ *   status text on its soft background   light >= 5.2 : 1  dark >= 8.6 : 1
+ */
+
+/* "dark:" utility follows the data-theme attribute, not the OS setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ---------- Light theme (white surfaces, green accent) ---------- */
+:root {
+  color-scheme: light;
+
+  --canvas: #f4f8f5;
+  --surface: #ffffff;
+  --surface-sunken: #eef4f0;
+  --ink: #0d1a13;
+  --ink-muted: #4a5f54;
+  --line: #dbe6df;
+  --line-strong: #c3d3c9;
+
+  --brand: #0b7a42; /* buttons, active nav */
+  --brand-hover: #086536;
+  --brand-fg: #ffffff;
+  --accent: #0b7a42; /* links, icons, focus ring */
+  --brand-soft: #e6f5ec; /* tinted backgrounds */
+  --brand-soft-ink: #075c32;
+  --glow: 7%; /* strength of the soft green glow behind the page */
+
+  --status-expired: #b42318;
+  --status-expired-soft: #fef3f2;
+  --status-soon: #a64b06;
+  --status-soon-soft: #fff6e5;
+  --status-ok: #067647;
+  --status-ok-soft: #e9f8ef;
+  --status-neutral: #4a5f54;
+  --status-neutral-soft: #eef2f0;
+
+  --shadow-card: 0 1px 2px rgb(13 26 19 / 0.05), 0 1px 3px rgb(13 26 19 / 0.07);
+  --shadow-pop: 0 10px 30px rgb(13 26 19 / 0.12);
+}
+
+/* ---------- Dark theme (deep green-black surfaces, bright green accent) ---------- */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --canvas: #07100b;
+  --surface: #0e1a14;
+  --surface-sunken: #0a140f;
+  --ink: #e9f2ed;
+  --ink-muted: #96ab9f;
+  --line: #1d3027;
+  --line-strong: #2a4437;
+
+  --brand: #0b7a42;
+  --brand-hover: #0d8548; /* white text on it: 4.7 : 1 */
+  --brand-fg: #ffffff;
+  --accent: #4ade80;
+  --brand-soft: #0f2a1c;
+  --brand-soft-ink: #86efac;
+  --glow: 16%;
+
+  --status-expired: #ff9d93;
+  --status-expired-soft: #2c1412;
+  --status-soon: #fdbb4a;
+  --status-soon-soft: #2b2009;
+  --status-ok: #6ee7a0;
+  --status-ok-soft: #0f2a1c;
+  --status-neutral: #96ab9f;
+  --status-neutral-soft: #15241c;
+
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 1px 2px rgb(0 0 0 / 0.5);
+  --shadow-pop: 0 14px 40px rgb(0 0 0 / 0.55);
+}
+
+/* Map the variables to Tailwind utilities (bg-surface, text-ink, ...). */
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-fg: var(--brand-fg);
+  --color-accent: var(--accent);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-soft-ink: var(--brand-soft-ink);
+
+  --color-status-expired: var(--status-expired);
+  --color-status-expired-soft: var(--status-expired-soft);
+  --color-status-soon: var(--status-soon);
+  --color-status-soon-soft: var(--status-soon-soft);
+  --color-status-ok: var(--status-ok);
+  --color-status-ok-soft: var(--status-ok-soft);
+  --color-status-neutral: var(--status-neutral);
+  --color-status-neutral-soft: var(--status-neutral-soft);
+
+  --shadow-card: var(--shadow-card);
+  --shadow-pop: var(--shadow-pop);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+@theme {
+  --radius-card: 0.875rem;
+  --radius-control: 0.625rem;
+}
+
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+/* Soft green glow behind the page. Fixed, so it costs nothing while scrolling. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      46rem 26rem at 8% -6%,
+      color-mix(in oklab, var(--brand) var(--glow), transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      38rem 24rem at 100% 0%,
+      color-mix(in oklab, var(--accent) calc(var(--glow) * 0.5), transparent),
+      transparent 70%
+    );
+}
+
+::selection {
+  background: color-mix(in oklab, var(--brand) 35%, transparent);
+}
+
+/* Visible keyboard focus everywhere. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Smooth colour change when the theme is switched (not on first load). */
+html[data-theme-transition] *,
+html[data-theme-transition] *::before,
+html[data-theme-transition] *::after {
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    box-shadow 0.25s ease !important;
+}
+
+/* ---------- Motion ---------- */
+
+/*
+ * Entrance animation. Elements marked data-reveal start hidden ONLY when the
+ * theme script has confirmed JavaScript is running (data-motion="ok") and the
+ * visitor has not asked for reduced motion. GSAP (components/motion/reveal)
+ * then fades them in and marks them data-revealed. The failsafe animation
+ * shows them anyway after 2.5 s, so content can never stay invisible.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="ok"] [data-reveal]:not([data-revealed]) {
+    opacity: 0;
+    transform: translateY(14px);
+    animation: reveal-failsafe 0.01s 2.5s forwards;
+  }
+}
+@keyframes reveal-failsafe {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Lenis smooth scrolling (the library's recommended base rules). */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

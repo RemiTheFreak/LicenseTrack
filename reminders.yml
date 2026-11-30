@@ -1,0 +1,21 @@
+name: Daily LTO reminders
+on:
+  schedule:
+    - cron: "0 7 * * *"   # 07:00 UTC = 08:00 Lagos time
+  workflow_dispatch:
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install supabase resend python-dotenv
+      - run: python reminders.py
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          REMINDER_FROM: ${{ secrets.REMINDER_FROM }}
+          REMINDER_CC: ${{ secrets.REMINDER_CC }}
